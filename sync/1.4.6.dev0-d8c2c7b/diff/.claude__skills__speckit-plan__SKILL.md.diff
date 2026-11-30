@@ -1,0 +1,12 @@
+diff --git a/old/.claude/skills/speckit-plan/SKILL.md b/new/.claude/skills/speckit-plan/SKILL.md
+index ca5ea6b..ffb1dcc 100644
+--- a/old/.claude/skills/speckit-plan/SKILL.md
++++ b/new/.claude/skills/speckit-plan/SKILL.md
+@@ -6,6 +6,7 @@ compatibility: "Requires spec-kit project structure with .specify/ directory"
+ metadata:
+   author: "github-spec-kit"
+   source: "templates/commands/plan.md"
++  version: "1.4.6.dev0"
+ user-invocable: true
+ disable-model-invocation: false
+ ---
