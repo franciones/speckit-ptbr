@@ -1,8 +1,6 @@
 # Plano de Implementação: [FEATURE]
 
-**Branch**: `[###-nome-da-feature]` | **Data**: [DATA] | **Spec**: [link]
-
-**Entrada**: Especificação da funcionalidade em `/specs/[###-nome-da-feature]/spec.md`
+**Branch**: `[###-nome-da-feature]` | **Data**: [DATA] | **Spec**: [spec.md](./spec.md)
 
 **Observação**: Este template é preenchido pelo comando `/speckit-plan`; a definição do comando descreve o fluxo de execução.
 
