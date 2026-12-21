@@ -6,6 +6,7 @@ compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/specify.md"
+  version: "1.5.1.dev0"
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -97,9 +98,9 @@ Dada essa descrição da feature, faça o seguinte:
       - Se `branch_numbering` foi usado (e `feature_numbering` estava ausente), emita um aviso de uma linha: "⚠️ `branch_numbering` em init-options.json está descontinuado. Renomeie para `feature_numbering`."
 
    **Crie o diretório e o arquivo da spec**:
+   - Execute `.specify/scripts/powershell/resolve-template.ps1 spec-template -Json` a partir da raiz do repositório e interprete `TEMPLATE_CONTENT` como o `spec-template` ativo. O resolvedor compartilhado compõe as sobrescritas do projeto, as camadas de preset e as camadas de extensão sobre o template central, incluindo as estratégias `append`, `prepend` e `wrap`. Se ele falhar, pare e reporte o erro de resolução; não continue com apenas uma das camadas de template que contribuem.
    - `mkdir -p SPECIFY_FEATURE_DIRECTORY`
-   - Resolva o `spec-template` ativo através da pilha de resolução de preset/template do Spec Kit (equivalente a `specify preset resolve spec-template`)
-   - Copie o arquivo `spec-template` resolvido para `SPECIFY_FEATURE_DIRECTORY/spec.md` como ponto de partida
+   - Escreva `TEMPLATE_CONTENT` em `SPECIFY_FEATURE_DIRECTORY/spec.md` como ponto de partida. Não copie um arquivo de template do disco em vez disso: quando um preset compõe o `spec-template`, nenhum arquivo isolado contém o template completo.
    - Defina `SPEC_FILE` como `SPECIFY_FEATURE_DIRECTORY/spec.md`
    - Persista o caminho resolvido em `.specify/feature.json`:
      ```json
@@ -115,7 +116,7 @@ Dada essa descrição da feature, faça o seguinte:
    - O nome do diretório da spec e o nome da branch git são independentes — podem ser iguais, mas isso é escolha do usuário
    - O diretório e o arquivo da spec são sempre criados por este comando, nunca pelo hook
 
-4. Carregue o arquivo `spec-template` ativo resolvido para entender as seções obrigatórias.
+4. Use `TEMPLATE_CONTENT` para entender as seções obrigatórias.
 
 5. **SE EXISTIR**: Carregue `.specify/memory/constitution.md` para obter os princípios do projeto e as restrições de governança.
 

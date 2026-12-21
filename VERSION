@@ -1,6 +1,6 @@
-upstream_version=1.0.10.dev0
+upstream_version=1.5.1.dev0
 upstream_ref=main
-upstream_commit=b9e7389d1414cfefe3964917a7ca48cd99503815
+upstream_commit=88a1d6ca2c67abb2b0069bd3e77b1d869582a76d
 integration=claude
 script=ps
-synced_at=2026-09-22
+synced_at=2026-12-15

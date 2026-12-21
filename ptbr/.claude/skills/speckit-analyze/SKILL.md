@@ -6,6 +6,7 @@ compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/analyze.md"
+  version: "1.5.1.dev0"
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -60,7 +61,7 @@ Você **DEVE** considerar a entrada do usuário antes de prosseguir (se não est
 
 ## Objetivo
 
-Identificar inconsistências, duplicações, ambiguidades e itens subespecificados entre os três artefatos centrais (`spec.md`, `plan.md`, `tasks.md`) antes da implementação. Este comando DEVE ser executado somente após `/speckit-tasks` ter produzido com sucesso um `tasks.md` completo.
+Identificar inconsistências, duplicações, ambiguidades e itens subespecificados entre os três artefatos centrais (`spec.md`, `plan.md`, `tasks.md`) antes da implementação. Quando `data-model.md` existir, verifique também em relação a ele as citações de campos com restrições nas tarefas e a consistência das restrições. Este comando DEVE ser executado somente após `/speckit-tasks` ter produzido com sucesso um `tasks.md` completo.
 
 ## Restrições de Operação
 
@@ -77,6 +78,7 @@ Execute `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireSpec 
 - SPEC = FEATURE_DIR/spec.md
 - PLAN = FEATURE_DIR/plan.md
 - TASKS = FEATURE_DIR/tasks.md
+- DATA_MODEL = FEATURE_DIR/data-model.md (opcional)
 
 Aborte com uma mensagem de erro se algum arquivo obrigatório estiver ausente (instrua o usuário a executar o comando de pré-requisito faltante).
 Para aspas simples em argumentos como "I'm Groot", use a sintaxe de escape: por exemplo 'I'\''m Groot' (ou aspas duplas se possível: "I'm Groot").
@@ -108,6 +110,11 @@ Carregue apenas o contexto mínimo necessário de cada artefato:
 - Marcadores de paralelismo [P]
 - Caminhos de arquivo referenciados
 
+**De data-model.md (se presente):**
+
+- Nomes exatos de entidades e campos, localizações canônicas na origem e restrições explícitas (tamanho máximo/mínimo, nulável/obrigatório, valores de enum, regras de validação), incluindo restrições codificadas nos tipos dos campos
+- Se ausente ou se não existirem campos com restrições, as verificações de campos com restrições não se aplicam; não invente campos ou restrições nem falhe a análise pela ausência do documento opcional
+
 **Da constituição:**
 
 - Carregue `.specify/memory/constitution.md` para validação de princípios
@@ -119,6 +126,8 @@ Crie representações internas (não inclua artefatos brutos na saída):
 - **Inventário de requisitos**: Para cada Requisito Funcional (FR-###) e Critério de Sucesso (SC-###), registre uma chave estável. Use o identificador explícito FR-/SC- como chave primária quando presente, e opcionalmente derive também um slug de frase imperativa para legibilidade (por exemplo, "Usuário pode enviar arquivo" → `usuario-pode-enviar-arquivo`). Inclua apenas itens de Critérios de Sucesso que exijam trabalho construível (por exemplo, infraestrutura de teste de carga, ferramentas de auditoria de segurança), e exclua métricas de resultado pós-lançamento e KPIs de negócio (por exemplo, "Reduzir tickets de suporte em 50%").
 - **Inventário de histórias de usuário/ações**: Ações discretas do usuário com critérios de aceitação
 - **Mapeamento de cobertura de tarefas**: Mapeie cada tarefa para um ou mais requisitos ou histórias (inferência por palavra-chave / padrões de referência explícita como IDs ou frases-chave)
+- **Inventário de campos com restrições** (quando aplicável): Registre cada `Entity.field` canônico, suas restrições e sua localização em data-model.md; mantenha distintos os campos de mesmo nome em entidades diferentes
+- **Mapeamento de citações de campos** (quando aplicável): Mapeie as referências explícitas a data-model.md com identidades `Entity.field` exatas para os IDs das tarefas de implementação e as localizações das tarefas; retenha as referências não resolvidas e as restrições declaradas nas tarefas para as passagens de detecção
 - **Conjunto de regras da constituição**: Extraia nomes de princípios e declarações normativas DEVE/DEVERIA
 
 ### 4. Passagens de Detecção (Análise Eficiente em Tokens)
@@ -151,6 +160,9 @@ Foque em achados de alto sinal. Limite a 50 achados no total; agregue o restante
 - Requisitos sem nenhuma tarefa associada
 - Tarefas sem requisito/história mapeados
 - Critérios de Sucesso que exigem trabalho construível (desempenho, segurança, disponibilidade) não refletidos nas tarefas
+- Cada campo com restrições sem uma citação explícita `data-model.md` + `Entity.field` em pelo menos uma tarefa de implementação. Referências genéricas ao documento/entidade, nomes de campo isolados e referências apenas em testes não contam; uma tarefa de implementação compartilhada pode citar múltiplos campos, incluindo campos implementados antes de histórias posteriores
+- Exija uma associação explícita entre cada campo citado e sua definição canônica. A mera coocorrência de uma referência ao documento e de uma menção ao campo não é uma citação; por exemplo, um texto de tarefa que define `Request.SuspendReason` como 500 não é uma citação só porque a tarefa cita data-model.md para `Request.Remark`
+- Reporte as citações de campo não resolvidas com os IDs e as localizações de suas tarefas; elas não devem ser presumidas como aliases nem contadas como cobertura de outro campo. Reporte também qualquer campo canônico que tenha ficado sem cobertura
 
 #### F. Inconsistência
 
@@ -158,13 +170,15 @@ Foque em achados de alto sinal. Limite a 50 achados no total; agregue o restante
 - Entidades de dados referenciadas no plano mas ausentes na spec (ou vice-versa)
 - Contradições na ordem das tarefas (por exemplo, tarefas de integração antes das tarefas de configuração fundacional sem nota de dependência)
 - Requisitos conflitantes (por exemplo, um exige Next.js enquanto outro especifica Vue)
+- Restrições de campo declaradas em tarefas que contradizem data-model.md, mesmo quando há uma citação válida. Compare o texto da tarefa de qualquer campo claramente identificado mesmo quando sua citação estiver ausente; verifique tamanho, condição de nulável/obrigatório, valores de enum e regras de validação
+- Para cada divergência de campo, identifique o `Entity.field` exato, o ID da tarefa, as restrições canônica e declarada na tarefa e ambas as localizações de origem. Não sinalize tarefas que apenas citam, nem paráfrases semanticamente equivalentes, por omitir/reformular valores de restrição. Não invente valores canônicos quando a restrição de origem não for clara; use as passagens existentes de ambiguidade/subespecificação para definições pouco claras
 
 ### 5. Atribuição de Severidade
 
 Use esta heurística para priorizar os achados:
 
 - **CRÍTICO**: Viola um DEVE da constituição, artefato central da spec ausente, ou requisito com cobertura zero que bloqueia a funcionalidade básica
-- **ALTO**: Requisito duplicado ou conflitante, atributo de segurança/desempenho ambíguo, critério de aceitação não testável
+- **ALTO**: Requisito duplicado ou conflitante, atributo de segurança/desempenho ambíguo, critério de aceitação não testável, citações de campos com restrições ausentes/não resolvidas (Cobertura) ou restrições contraditórias em tarefas (Inconsistência); mantenha a escalada para CRÍTICO acima
 - **MÉDIO**: Deriva de terminologia, cobertura de tarefas não funcionais ausente, caso extremo subespecificado
 - **BAIXO**: Melhorias de estilo/redação, redundância menor que não afeta a ordem de execução
 
@@ -184,6 +198,13 @@ Emita um relatório Markdown (sem gravação de arquivos) com a seguinte estrutu
 
 | Chave do Requisito | Tem Tarefa? | IDs das Tarefas | Observações |
 |--------------------|-------------|-----------------|-------------|
+
+**Cobertura de Campos com Restrições (quando aplicável):**
+
+| Campo (`Entity.field`) | Localização Canônica | IDs das Tarefas de Implementação | Observações de Cobertura / Consistência |
+|------------------------|----------------------|----------------------------------|-----------------------------------------|
+
+Use a tabela de achados existente para os achados de campos, incluindo as localizações de origem e recomendações acionáveis. Os achados de campos compartilham o limite de 50 achados e o resumo de excedente; não altere o denominador existente de cobertura de requisitos nem a semântica da tabela de cobertura de FR/SC.
 
 **Problemas de Alinhamento com a Constituição:** (se houver)
 

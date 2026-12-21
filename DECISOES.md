@@ -53,10 +53,13 @@ A linha `EXECUTE_COMMAND: {command}` e os placeholders `{extension}`, `{command}
   `## Fase N: Polimento e Aspectos Transversais`.
 - Rótulos: `**Objetivo**`, `**Propósito**`, `**Teste Independente**`, `**Ponto de Verificação**`.
 - Linha de tarefa mantém o formato `- [ ] T001 [P] [US1] Descrição em caminho/arquivo`.
+- "Constrained field" é "campo com restrições". A notação `Entity.field` fica literal, também no analyze.
 
 **speckit-analyze**
 - Relatório: `## Relatório de Análise da Especificação`. Colunas: ID, Categoria, Severidade,
   Localização(ões), Resumo, Recomendação. Severidades CRÍTICO/ALTO/MÉDIO/BAIXO.
+- Tabela "Cobertura de Campos com Restrições": Campo (`Entity.field`), Localização Canônica, IDs das
+  Tarefas de Implementação, Observações de Cobertura / Consistência.
 - Exemplo de slug `user-can-upload-file` traduzido como `usuario-pode-enviar-arquivo` (é ilustrativo).
 
 **speckit-checklist**

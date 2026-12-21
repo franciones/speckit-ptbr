@@ -6,6 +6,7 @@ compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/checklist.md"
+  version: "1.5.1.dev0"
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -90,7 +91,7 @@ Você **DEVE** considerar a entrada do usuário antes de prosseguir (se não est
 
 ## Etapas de Execução
 
-1. **Preparação**: Execute `.specify/scripts/powershell/check-prerequisites.ps1 -Json -Template checklist-template` a partir da raiz do repositório e interprete o JSON para obter FEATURE_DIR, a lista AVAILABLE_DOCS e TEMPLATE_CONTENT.
+1. **Preparação**: Execute `.specify/scripts/powershell/check-prerequisites.ps1 -Json -RequireSpec -Template checklist-template` a partir da raiz do repositório e interprete o JSON para obter FEATURE_DIR, a lista AVAILABLE_DOCS e TEMPLATE_CONTENT.
    - Todos os caminhos de arquivo devem ser absolutos.
    - Para aspas simples em argumentos como "I'm Groot", use a sintaxe de escape: por exemplo 'I'\''m Groot' (ou aspas duplas se possível: "I'm Groot").
 
@@ -136,7 +137,7 @@ Você **DEVE** considerar a entrada do usuário antes de prosseguir (se não est
 
 5. **Carregar o contexto da feature**: Leia de FEATURE_DIR:
    - spec.md: Requisitos e escopo da feature
-   - plan.md (se existir): Detalhes técnicos, dependências
+   - plan.md: Detalhes técnicos, dependências
    - tasks.md (se existir): Tarefas de implementação
 
    **Estratégia de Carregamento de Contexto**:

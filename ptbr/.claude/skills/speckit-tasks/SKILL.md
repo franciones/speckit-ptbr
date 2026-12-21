@@ -6,6 +6,7 @@ compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/tasks.md"
+  version: "1.5.1.dev0"
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -71,13 +72,14 @@ Você **DEVE** considerar a entrada do usuário antes de prosseguir (se não est
 3. **Executar o fluxo de geração de tarefas**:
    - Carregue plan.md e extraia stack técnica, bibliotecas e estrutura do projeto
    - Carregue spec.md e extraia as histórias de usuário com suas prioridades (P1, P2, P3, etc.)
-   - Se data-model.md existir: Extraia as entidades e mapeie-as para as histórias de usuário
+   - Se data-model.md existir: Extraia as entidades e os campos com restrições, incluindo restrições codificadas nos tipos dos campos, e mapeie-os para as histórias de usuário
    - Se contracts/ existir: Mapeie os contratos de interface para as histórias de usuário
    - Se research.md existir: Extraia as decisões para as tarefas de configuração inicial
    - Gere as tarefas organizadas por história de usuário (veja as Regras de Geração de Tarefas abaixo)
    - Gere o grafo de dependências mostrando a ordem de conclusão das histórias de usuário
    - Crie exemplos de execução paralela por história de usuário
    - Valide a completude das tarefas (cada história de usuário tem todas as tarefas necessárias, testável de forma independente)
+   - Se data-model.md tiver campos com restrições: Verifique que cada campo com restrições tem uma citação explícita e resolvível a `data-model.md` e ao seu `Entity.field` em pelo menos uma tarefa de implementação; corrija citações ausentes ou não resolvidas antes de retornar tasks.md
 
 4. **Gerar tasks.md**: Use TASKS_TEMPLATE_CONTENT (da saída JSON acima) como estrutura. Para compatibilidade com scripts de configuração mais antigos que omitem TASKS_TEMPLATE_CONTENT, leia TASKS_TEMPLATE em vez disso. Preencha com:
    - Nome correto da feature a partir de plan.md
@@ -139,7 +141,7 @@ Informe o caminho do tasks.md gerado e um resumo:
 
 Contexto para a geração de tarefas: $ARGUMENTS
 
-O tasks.md deve ser imediatamente executável - cada tarefa deve ser específica o suficiente para que um LLM consiga completá-la sem contexto adicional.
+O tasks.md deve ser imediatamente executável - cada tarefa deve ser específica o suficiente para que um LLM consiga completá-la sem contexto além dos documentos de design da feature. Isso não exige copiar esses documentos para as descrições das tarefas.
 
 ## Regras de Geração de Tarefas
 
@@ -198,7 +200,10 @@ Toda tarefa DEVE seguir estritamente este formato:
    - Mapeie cada entidade para a(s) história(s) de usuário que precisam dela
    - Se a entidade atende múltiplas histórias: Coloque na história mais antiga ou na fase de Configuração Inicial
    - Relacionamentos → tarefas da camada de serviço na fase da história apropriada
-   - Para cada campo com restrições em data-model.md (tamanho máximo, nulável/obrigatório, valores de enum, regras de validação), cite a restrição literalmente na descrição da tarefa para que ela não fique a critério do momento da implementação
+   - data-model.md é a fonte canônica das restrições de campos (tamanho máximo/mínimo, nulável/obrigatório, valores de enum, regras de validação), incluindo restrições codificadas nos tipos dos campos
+   - Cite cada campo com restrições explicitamente usando `data-model.md` e seu `Entity.field` exato na descrição da tarefa de implementação; texto simples ou links são aceitáveis quando ambos forem inequívocos. Uma tarefa de implementação compartilhada pode citar múltiplos campos
+   - Associe explicitamente cada campo citado à sua definição canônica. Uma menção ao campo em outro ponto da tarefa não é uma citação só porque outros campos dessa tarefa citam data-model.md
+   - Use citações em vez de duplicar o texto das restrições. Não exija cópias literais das restrições em tasks.md. Não repita restrições inalteradas; declare uma restrição somente quando a tarefa acrescentar algo à regra canônica ou a tornar mais restrita, e identifique esse acréscimo ou estreitamento específico da tarefa. Restrições específicas da tarefa NÃO DEVEM contradizer a definição canônica do campo
 
 4. **A partir de Configuração Inicial/Infraestrutura**:
    - Infraestrutura compartilhada → fase de Configuração Inicial (Fase 1)
