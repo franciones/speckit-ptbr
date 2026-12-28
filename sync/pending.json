@@ -1,0 +1,20 @@
+{
+  "upstream_version": "1.5.2.dev0",
+  "upstream_commit": "571736d35db0f0611f2faf90bc0703f2eb632670",
+  "created_at": "2026-12-28T19:37:18+00:00",
+  "sync_id": "1.5.2.dev0-571736d",
+  "new_skills": [],
+  "files": [
+    ".specify/templates/plan-template.md",
+    ".specify/templates/tasks-template.md",
+    ".claude/skills/speckit-analyze/SKILL.md",
+    ".claude/skills/speckit-checklist/SKILL.md",
+    ".claude/skills/speckit-clarify/SKILL.md",
+    ".claude/skills/speckit-constitution/SKILL.md",
+    ".claude/skills/speckit-converge/SKILL.md",
+    ".claude/skills/speckit-implement/SKILL.md",
+    ".claude/skills/speckit-plan/SKILL.md",
+    ".claude/skills/speckit-specify/SKILL.md",
+    ".claude/skills/speckit-tasks/SKILL.md"
+  ]
+}
